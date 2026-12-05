@@ -4,6 +4,8 @@ All notable changes to `@dashx/react` are documented in this file. Format loosel
 
 ## Unreleased
 
+## [0.7.0] - 2026-12-05
+
 ### Changed
 
 - **Requires `@dashx/browser` 0.16.0.** The range moves from `^0.15.2` to `^0.16.0`. The provider's `autocapture` prop passes its options straight to the client, so it now accepts `maskAllText` (no element text or aria-label on clicks, except elements marked `data-dx-capture-text`) and `maskAllElementAttributes` (no ids, classes, links, names or data attributes, with a structural selector). Click capture also sends no text or aria-label from a clickable that contains opted-out content, a field or an editable region, never records the label of a card, password or one-time-code field, and never throws into the page.
