@@ -4,6 +4,8 @@ All notable changes to `@dashx/react` are documented in this file. Format loosel
 
 ## Unreleased
 
+## [0.8.0] - 2026-12-16
+
 ### Added
 
 - **`useInApp({ loadMessages })` watches the message list only when it is needed.** Defaults to `true`. With `false` (for example while a notification panel is closed) only the unread count is fetched; `messages` keeps its last value and reloads when the option turns `true` again.
