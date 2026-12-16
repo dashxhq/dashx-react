@@ -103,10 +103,10 @@
   resolved "https://registry.yarnpkg.com/@csstools/selector-specificity/-/selector-specificity-3.1.1.tgz#63085d2995ca0f0e55aa8b8a07d69bfd48b844fe"
   integrity sha512-a7cxGcJ2wIlMFLlh8z2ONm+715QkPHiyJcxwQlKOz/03GPw1COpfhcmC9wm4xlZfp//jWHNNMwzjtqHXVWU9KA==
 
-"@dashx/browser@^0.16.0":
-  version "0.16.0"
-  resolved "https://registry.yarnpkg.com/@dashx/browser/-/browser-0.16.0.tgz#f6866c91e878aff20f503e8c937d58e41c592804"
-  integrity sha512-azC8OMipIRTR4A6ABts/o0gvStsksx9OZytbe2NddjCN5VIcL87Xg+lri24n/X2mZvkT9NiyMeWlKg+1efd8zA==
+"@dashx/browser@^0.17.0":
+  version "0.17.0"
+  resolved "https://registry.yarnpkg.com/@dashx/browser/-/browser-0.17.0.tgz#eaa8da9686e9b6131f24226957f2509a8f1dc518"
+  integrity sha512-6ZQcVLNQWNofh5RA/NWwQHRWPv8FWzv2VTBwrlld/Rm+Zha8KiL4kyqels7RNBC37qHYSJdMOWACI2YKUHFU/w==
   dependencies:
     "@apollo/client" "^4.2.2"
     "@graphql-typed-document-node/core" "^3.2.0"
