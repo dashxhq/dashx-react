@@ -4,6 +4,15 @@ All notable changes to `@dashx/react` are documented in this file. Format loosel
 
 ## Unreleased
 
+### Added
+
+- **`useInApp({ loadMessages })` watches the message list only when it is needed.** Defaults to `true`. With `false` (for example while a notification panel is closed) only the unread count is fetched; `messages` keeps its last value and reloads when the option turns `true` again.
+- **`useInApp` returns `isLoadingMessages`**, true until the message list first loads, so an empty inbox can be told apart from one still loading.
+
+### Changed
+
+- **Requires `@dashx/browser` 0.17.0.** The range moves from `^0.16.0` to `^0.17.0`. In-app read events update the cached list and refetch only the unread count instead of every watched query, refetches after socket reopens are coalesced, and paging ignores pages that span a list reset or account change.
+
 ## [0.7.0] - 2026-12-05
 
 ### Changed
