@@ -1,5 +1,5 @@
 import toast from 'react-hot-toast';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WebsocketMessage, IN_APP_MESSAGES_PAGE_SIZE } from '@dashx/browser';
 import type { InAppMessages, WebsocketMessageType } from '@dashx/browser';
 
@@ -8,6 +8,8 @@ import { useWebSocket } from '../providers/DashXProvider.js';
 
 type UseInAppHookResponse = {
   messages: InAppMessages;
+  /** True until the message list first loads. */
+  isLoadingMessages: boolean;
   unreadMessagesCount: number | null;
   hasMore: boolean;
   isLoadingMore: boolean;
@@ -25,15 +27,28 @@ type UseInAppOptions = {
    * when the host renders its own notification stack.
    */
   showToast?: boolean;
+  /**
+   * Watches the message list. Set false while the list isn't visible (e.g. a closed
+   * notification panel) so only the unread count is fetched; `messages` keeps its last
+   * value and reloads when this turns true again.
+   */
+  loadMessages?: boolean;
 };
 
-const useInApp = ({ showToast = true }: UseInAppOptions = {}): UseInAppHookResponse => {
+const useInApp = ({
+  showToast = true,
+  loadMessages = true,
+}: UseInAppOptions = {}): UseInAppHookResponse => {
   let dashX = useDashXProvider();
   const { subscribe } = useWebSocket();
   const [messages, setMessages] = useState<InAppMessages>([]);
   const [unreadMessagesCount, setUnreadMessagesCount] = useState<number | null>(null);
+  const [hasLoadedMessages, setHasLoadedMessages] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  // Bumped each time the list watcher starts, so a page requested before the list was
+  // closed and reopened can't overwrite the reopened list's hasMore.
+  const listSessionRef = useRef(0);
 
   // `trackMessage` and `trackAllMessages` throw SYNCHRONOUSLY when no account is
   // identified, before any promise exists, so a chained `.catch` never sees it and the
@@ -78,10 +93,11 @@ const useInApp = ({ showToast = true }: UseInAppOptions = {}): UseInAppHookRespo
 
   const loadMore = async () => {
     if (isLoadingMore || !hasMore) return;
+    const session = listSessionRef.current;
     setIsLoadingMore(true);
     try {
       const { hasMore: more } = await dashX.fetchMoreInAppMessages();
-      setHasMore(more);
+      if (session === listSessionRef.current) setHasMore(more);
     } catch (error) {
       // hasMore stays true so a later scroll retries the page.
       console.error('DashX: failed to fetch more in-app messages', error);
@@ -90,25 +106,24 @@ const useInApp = ({ showToast = true }: UseInAppOptions = {}): UseInAppHookRespo
     }
   };
 
+  // The watchers return an unsubscribe; without calling it the watchQuery subscriptions
+  // outlive the component and keep pushing state into it after unmount.
   useEffect(() => {
-    // Set up in-app message watchers (automatically refetch on WebSocket reconnection).
-    // Both return an unsubscribe; without calling it the watchQuery subscriptions outlive
-    // the component and keep pushing state into it after unmount.
-    const unwatchMessages = dashX.watchFetchInAppMessages((nextMessages) => {
+    if (!loadMessages) return;
+
+    listSessionRef.current += 1;
+    return dashX.watchFetchInAppMessages((nextMessages) => {
       setMessages(nextMessages);
+      setHasLoadedMessages(true);
       // While the list is a single page (initial load, empty inbox, or a reconnect
       // refetch of page 1), a full page implies more; past that, loadMore owns hasMore.
       if (nextMessages.length <= IN_APP_MESSAGES_PAGE_SIZE) {
         setHasMore(nextMessages.length === IN_APP_MESSAGES_PAGE_SIZE);
       }
     });
-    const unwatchAggregate = dashX.watchFetchInAppMessagesAggregate(setUnreadMessagesCount);
+  }, [dashX, loadMessages]);
 
-    return () => {
-      unwatchMessages();
-      unwatchAggregate();
-    };
-  }, [dashX]);
+  useEffect(() => dashX.watchFetchInAppMessagesAggregate(setUnreadMessagesCount), [dashX]);
 
   useEffect(() => {
     if (!showToast) return;
@@ -127,6 +142,7 @@ const useInApp = ({ showToast = true }: UseInAppOptions = {}): UseInAppHookRespo
 
   return {
     messages,
+    isLoadingMessages: loadMessages && !hasLoadedMessages,
     unreadMessagesCount,
     hasMore,
     isLoadingMore,
