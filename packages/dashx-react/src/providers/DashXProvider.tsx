@@ -37,6 +37,12 @@ type DashXProviderProps = ClientParams & {
    * function does not recreate the client.
    */
   identityTokenProvider?: () => Promise<string>,
+  /**
+   * The unread count stops at this many (1 to 1000, default 100) and `useInApp` reports
+   * `unreadMessagesCountPrecision: 'AT_LEAST'` past it; `null` counts exactly. Read once when the
+   * client is created: changing it would recreate the client and drop its socket.
+   */
+  inAppUnreadCountMax?: number | null,
 }
 
 function DashXProvider({
@@ -56,6 +62,7 @@ function DashXProvider({
   customPersonalDataProperties,
   beforeSend,
   identityTokenProvider,
+  inAppUnreadCountMax,
 }: React.PropsWithChildren<DashXProviderProps>) {
   // Read through a ref so an inline `beforeSend` takes effect without recreating the client on
   // every render.
@@ -93,6 +100,7 @@ function DashXProvider({
         customPersonalDataProperties,
         beforeSend: stableBeforeSend,
         identityTokenProvider: hasIdentityTokenProvider ? stableIdentityTokenProvider : undefined,
+        inAppUnreadCountMax,
       });
       // Apply identity synchronously at creation so a child that starts work in
       // its own mount effect (child effects run before this provider's effects)

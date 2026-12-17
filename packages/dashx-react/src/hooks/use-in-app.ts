@@ -1,7 +1,7 @@
 import toast from 'react-hot-toast';
 import { useEffect, useRef, useState } from 'react';
 import { WebsocketMessage, IN_APP_MESSAGES_PAGE_SIZE } from '@dashx/browser';
-import type { InAppMessages, WebsocketMessageType } from '@dashx/browser';
+import type { CountPrecision, InAppMessages, WebsocketMessageType } from '@dashx/browser';
 
 import useDashXProvider from './use-dashx-provider.js';
 import { useWebSocket } from '../providers/DashXProvider.js';
@@ -11,6 +11,8 @@ type UseInAppHookResponse = {
   /** True until the message list first loads. */
   isLoadingMessages: boolean;
   unreadMessagesCount: number | null;
+  /** `AT_LEAST` when more than `unreadMessagesCount` are unread (see `inAppUnreadCountMax`), e.g. to show "99+". */
+  unreadMessagesCountPrecision: CountPrecision | null;
   hasMore: boolean;
   isLoadingMore: boolean;
   loadMore: () => Promise<void>;
@@ -42,7 +44,8 @@ const useInApp = ({
   let dashX = useDashXProvider();
   const { subscribe } = useWebSocket();
   const [messages, setMessages] = useState<InAppMessages>([]);
-  const [unreadMessagesCount, setUnreadMessagesCount] = useState<number | null>(null);
+  // One state, so a render never pairs a count with the previous precision.
+  const [unreadAggregate, setUnreadAggregate] = useState<{ count: number; precision: CountPrecision } | null>(null);
   const [hasLoadedMessages, setHasLoadedMessages] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -123,7 +126,9 @@ const useInApp = ({
     });
   }, [dashX, loadMessages]);
 
-  useEffect(() => dashX.watchFetchInAppMessagesAggregate(setUnreadMessagesCount), [dashX]);
+  useEffect(() => dashX.watchFetchInAppMessagesAggregate((count, precision) => {
+    setUnreadAggregate({ count, precision });
+  }), [dashX]);
 
   useEffect(() => {
     if (!showToast) return;
@@ -143,7 +148,8 @@ const useInApp = ({
   return {
     messages,
     isLoadingMessages: loadMessages && !hasLoadedMessages,
-    unreadMessagesCount,
+    unreadMessagesCount: unreadAggregate?.count ?? null,
+    unreadMessagesCountPrecision: unreadAggregate?.precision ?? null,
     hasMore,
     isLoadingMore,
     loadMore,

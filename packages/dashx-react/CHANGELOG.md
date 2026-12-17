@@ -4,6 +4,10 @@ All notable changes to `@dashx/react` are documented in this file. Format loosel
 
 ## Unreleased
 
+### Added
+
+- **`useInApp` returns `unreadMessagesCountPrecision`.** The unread count now stops at 100 by default; `AT_LEAST` means more than `unreadMessagesCount` are unread, so with the default cap show "99+". `DashXProvider` takes `inAppUnreadCountMax` to change the cap (1 to 1000) or `null` to count exactly; it is read once, when the client is created. Needs `@dashx/browser` 0.18.0 and a DashX API whose in-app unread count takes `maxCount` and returns `precision`.
+
 ## [0.8.0] - 2026-12-16
 
 ### Added
